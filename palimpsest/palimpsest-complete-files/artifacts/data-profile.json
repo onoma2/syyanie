@@ -1,0 +1,32 @@
+{
+  "source": "good_ride_tracks.csv",
+  "privacy": "Raw coordinates and ride identifiers are excluded from all public artifacts.",
+  "tracks": 100,
+  "points": 238755,
+  "segments": 3200,
+  "cells": 64,
+  "pointCount": {
+    "min": 1225.0,
+    "median": 2346.5,
+    "mean": 2387.55,
+    "max": 4051.0
+  },
+  "distanceMeters": {
+    "min": 1013.786,
+    "median": 1512.529,
+    "mean": 1660.987,
+    "max": 3503.262
+  },
+  "durationSeconds": {
+    "min": 887.96,
+    "median": 1860.965,
+    "mean": 1838.625,
+    "max": 1862.004
+  },
+  "totalDistanceKm": 166.099,
+  "totalDurationHours": 51.073,
+  "medianDistanceReconciliationError": 0.005988,
+  "medianDurationReconciliationError": 2e-06,
+  "coordinateDimensions": 3,
+  "thirdDimensionRole": "monotonic time in seconds"
+}
