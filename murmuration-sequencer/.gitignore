@@ -1,0 +1,8 @@
+build/
+.cache/
+*.o
+*.d
+*.elf
+*.hex
+*.log
+.DS_Store

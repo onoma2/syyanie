@@ -1,0 +1,6 @@
+MurmurationAudioStream	KEYWORD1
+PortableEngineAdapter	KEYWORD1
+EngineAdapter	KEYWORD1
+Parameters	KEYWORD1
+setParameters	KEYWORD2
+requestReset	KEYWORD2
