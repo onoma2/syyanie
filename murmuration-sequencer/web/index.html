@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A zero-build browser simulator for the Murmuration Sequencer.">
+  <title>Murmuration Sequencer</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#main" aria-label="Murmuration Sequencer home">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span><strong>Murmuration</strong><small>browser audio instrument</small></span>
+    </a>
+    <div class="transport" role="group" aria-label="Audio transport">
+      <span id="audio-status" class="status" role="status"><i></i> Audio stopped</span>
+      <button id="start-audio" class="button primary" type="button">Start audio</button>
+      <button id="bypass" class="button" type="button" aria-pressed="false" disabled>Bypass</button>
+      <button id="mute" class="button danger" type="button" aria-pressed="false" disabled>Emergency mute</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">Realtime / AudioWorklet</p>
+        <h1 id="page-title">Shape sound in motion.</h1>
+        <p class="lede">Three orbiting echoes or an eight-step relative Phrygian sequence—all processing stays in your browser.</p>
+      </div>
+      <div class="step-readout" aria-live="polite">
+        <span>Current step</span>
+        <strong id="step-number">1</strong>
+        <small id="step-interval">0 semitones</small>
+      </div>
+    </section>
+
+    <section class="panel source-panel" aria-labelledby="source-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">01 / Input</p><h2 id="source-title">Choose a sound source</h2></div>
+        <p id="source-help">Microphone access begins only when you select it and start audio.</p>
+      </div>
+      <div class="source-grid" role="radiogroup" aria-describedby="source-help">
+        <label class="source-card selected">
+          <input type="radio" name="source" value="sine" checked>
+          <span class="source-icon" aria-hidden="true">∿</span>
+          <span><strong>Test tone</strong><small>Musical sine oscillator</small></span>
+        </label>
+        <label class="source-card">
+          <input type="radio" name="source" value="noise">
+          <span class="source-icon" aria-hidden="true">≋</span>
+          <span><strong>Noise</strong><small>Built-in broadband noise</small></span>
+        </label>
+        <label class="source-card">
+          <input type="radio" name="source" value="microphone">
+          <span class="source-icon" aria-hidden="true">●</span>
+          <span><strong>Microphone</strong><small>Live mono input</small></span>
+        </label>
+        <label class="source-card">
+          <input type="radio" name="source" value="file">
+          <span class="source-icon" aria-hidden="true">↥</span>
+          <span><strong>Audio file</strong><small id="file-name">Choose a local file</small></span>
+        </label>
+        <input id="audio-file" type="file" accept="audio/*" tabindex="-1" aria-label="Choose local audio file">
+      </div>
+      <div class="file-actions">
+        <button id="replace-file" class="button" type="button">Choose or replace audio file</button>
+        <span>Loaded files repeat continuously.</span>
+      </div>
+      <audio id="file-player" loop crossorigin="anonymous"></audio>
+      <div id="source-error" class="notice" role="alert" hidden></div>
+    </section>
+
+    <section class="workspace">
+      <div class="panel mode-panel" aria-labelledby="mode-title">
+        <div class="section-heading compact">
+          <div><p class="eyebrow">02 / Engine</p><h2 id="mode-title">Processing mode</h2></div>
+        </div>
+        <div class="segmented" role="radiogroup" aria-label="Processing mode">
+          <label><input type="radio" name="mode" value="murmuration" checked><span>Murmuration</span></label>
+          <label><input type="radio" name="mode" value="phrygian"><span>Phrygian</span></label>
+        </div>
+
+        <div id="murmuration-controls" class="controls" aria-label="Murmuration controls">
+          <label class="control"><span>Base delay <output for="delayMs">180 ms</output></span><input id="delayMs" data-param="delayMs" type="range" min="5" max="600" value="180"></label>
+          <label class="control"><span>Voice spread <output for="delaySpreadMs">52 ms</output></span><input id="delaySpreadMs" data-param="delaySpreadMs" type="range" min="0" max="200" value="52"></label>
+          <label class="control"><span>Feedback <output for="feedback">44%</output></span><input id="feedback" data-param="feedback" type="range" min="0" max="0.92" step="0.01" value="0.44"></label>
+          <label class="control"><span>Frequency shift <output for="shiftHz">42 Hz</output></span><input id="shiftHz" data-param="shiftHz" type="range" min="0" max="240" value="42"></label>
+          <label class="control"><span>Convergence <output for="convergence">35%</output></span><input id="convergence" data-param="convergence" type="range" min="0" max="1" step="0.01" value="0.35"></label>
+          <label class="control"><span>Orbital motion <output for="motion">48%</output></span><input id="motion" data-param="motion" type="range" min="0" max="1" step="0.01" value="0.48"></label>
+          <fieldset class="inline-options">
+            <legend>Consonance</legend>
+            <label><input type="radio" name="consonance" value="0" checked><span>Unison</span></label>
+            <label><input type="radio" name="consonance" value="7"><span>Fifth</span></label>
+            <label><input type="radio" name="consonance" value="12"><span>Octave</span></label>
+          </fieldset>
+        </div>
+
+        <div id="phrygian-controls" class="controls" aria-label="Phrygian controls" hidden>
+          <label class="control"><span>Tempo <output for="bpm">108 BPM</output></span><input id="bpm" data-param="bpm" type="range" min="30" max="240" value="108"></label>
+          <label class="control"><span>Glide <output for="glide">24%</output></span><input id="glide" data-param="glide" type="range" min="0" max="1" step="0.01" value="0.24"></label>
+          <label class="control"><span>Wet gate <output for="gate">82%</output></span><input id="gate" data-param="gate" type="range" min="0.05" max="1" step="0.01" value="0.82"></label>
+          <fieldset class="inline-options">
+            <legend>Direction</legend>
+            <label><input type="radio" name="direction" value="forward" checked><span>Forward</span></label>
+            <label><input type="radio" name="direction" value="reverse"><span>Reverse</span></label>
+            <label><input type="radio" name="direction" value="pingpong"><span>Ping-pong</span></label>
+          </fieldset>
+          <ol id="sequence" class="sequence" aria-label="Relative Phrygian sequence">
+            <li class="active" aria-current="step">0</li><li>1</li><li>3</li><li>5</li>
+            <li>7</li><li>8</li><li>10</li><li>12</li>
+          </ol>
+        </div>
+
+        <div class="master-controls">
+          <label class="control"><span>Dry / wet <output for="mix">65%</output></span><input id="mix" data-param="mix" type="range" min="0" max="1" step="0.01" value="0.65"></label>
+          <label class="control"><span>Output <output for="outputGain">80%</output></span><input id="outputGain" data-param="outputGain" type="range" min="0" max="1" step="0.01" value="0.8"></label>
+        </div>
+      </div>
+
+      <section class="panel visual-panel" aria-labelledby="visual-title">
+        <div class="visual-header">
+          <div><p class="eyebrow">03 / Monitor</p><h2 id="visual-title">Output signal</h2></div>
+          <div class="visual-tabs" role="group" aria-label="Visualization type">
+            <button type="button" data-view="waveform" class="active" aria-pressed="true">Wave</button>
+            <button type="button" data-view="spectrum" aria-pressed="false">Spectrum</button>
+          </div>
+        </div>
+        <canvas id="visualizer" width="900" height="480" aria-label="Live output waveform"></canvas>
+        <div class="meter-row"><span>−∞</span><div class="meter"><i id="level-meter"></i></div><span>0 dB</span></div>
+        <p class="visual-note">Visualization uses the output analyser only; all musical timing runs on AudioWorklet sample frames.</p>
+      </section>
+    </section>
+  </main>
+
+  <footer><span>Zero-build Web Audio simulator</span><span>Signal processing remains local</span></footer>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
